@@ -1,0 +1,71 @@
+/** Wikipedia/Wikimedia request URL builders. Every API call is made directly from the browser (CORS is open). */
+
+const PROPS =
+  'prop=extracts|pageimages|description|info|pageprops&inprop=url&exintro=1&explaintext=1&exlimit=max&piprop=thumbnail&pithumbsize=640&pilicense=any';
+
+export function apiUrl(lang: string, params: string): string {
+  return `https://${lang}.wikipedia.org/w/api.php?${params}&format=json&formatversion=2&origin=*`;
+}
+
+export function randomUrl(lang: string, count = 8): string {
+  return apiUrl(lang, `action=query&generator=random&grnnamespace=0&grnlimit=${count}&${PROPS}`);
+}
+
+export function prefixUrl(lang: string, query: string, limit = 8): string {
+  return apiUrl(lang, `action=query&list=prefixsearch&pssearch=${encodeURIComponent(query)}&pslimit=${limit}&namespace=0`);
+}
+
+export function searchUrl(lang: string, query: string, limit = 8): string {
+  return apiUrl(lang, `action=query&generator=search&gsrsearch=${encodeURIComponent(query)}&gsrnamespace=0&gsrlimit=${limit}&${PROPS}`);
+}
+
+export function pageHtmlUrl(lang: string, title: string): string {
+  return `https://${lang}.wikipedia.org/api/rest_v1/page/html/${encodeURIComponent(title.replace(/ /g, '_'))}`;
+}
+
+function ymd(d: Date): string {
+  const y = d.getUTCFullYear();
+  const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(d.getUTCDate()).padStart(2, '0');
+  return `${y}/${m}/${day}`;
+}
+
+/** Top daily pageviews for "yesterday" (UTC), with today as the fallback date. */
+export function trendingUrls(lang: string, now: Date = new Date()): string[] {
+  const yesterday = new Date(now);
+  yesterday.setUTCDate(yesterday.getUTCDate() - 1);
+  const base = (date: string) =>
+    `https://wikimedia.org/api/rest_v1/metrics/pageviews/top/${lang}.wikipedia/all-access/${date}`;
+  return [base(ymd(yesterday)), base(ymd(now))];
+}
+
+export function trendingFallbackLangUrl(lang: string, now: Date = new Date()): string {
+  if (lang === 'en') return trendingUrls('en', now)[0];
+  const yesterday = new Date(now);
+  yesterday.setUTCDate(yesterday.getUTCDate() - 1);
+  return `https://wikimedia.org/api/rest_v1/metrics/pageviews/top/en.wikipedia/all-access/${ymd(yesterday)}`;
+}
+
+export async function fetchJson(url: string, timeoutMs = 7000): Promise<unknown> {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { signal: ctl.signal, headers: { Accept: 'application/json' } });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return (await res.json()) as unknown;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export async function fetchJsonList(urls: string[]): Promise<unknown[]> {
+  const out: unknown[] = [];
+  for (const url of urls) {
+    try {
+      return [await fetchJson(url)];
+    } catch {
+      out.push(undefined);
+    }
+  }
+  return out;
+}
