@@ -19,10 +19,14 @@ export function createFeed(rnd: () => number = Math.random, min = 8, max = 10): 
   return { items: [], sinceLastSupport: 0, nextSupportGap: randGap(min, max, rnd) };
 }
 
+export interface SeenLike {
+  has(id: string): boolean;
+}
+
 export function appendArticles(
   state: FeedState,
   articles: WikiArticle[],
-  seen: ReadonlySet<string>,
+  seen: SeenLike,
   rnd: () => number = Math.random,
   min = 8,
   max = 10,

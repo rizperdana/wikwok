@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://rizperdana.github.io/wikwok/sitemap.xml

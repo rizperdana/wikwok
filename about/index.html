@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>About — Wikwok</title>
+    <meta name="description" content="Wikwok is a fast, TikTok-style feed for Wikipedia. Swipe through random articles, search any topic, and read in-app." />
+    <meta name="theme-color" content="#060606" />
+    <link rel="icon" href="%BASE_URL%icons/favicon.ico" sizes="any" />
+    <link rel="canonical" href="https://rizperdana.github.io/wikwok/about/" />
+    <link rel="stylesheet" href="/src/styles/legal.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <a class="brand" href="%BASE_URL%"><img src="%BASE_URL%icons/icon.png" alt="" width="30" height="30" />Wikwok</a>
+        <a class="back" href="%BASE_URL%">← Open the feed</a>
+      </header>
+
+      <h1>About Wikwok</h1>
+      <p class="muted">Wikipedia, one swipe at a time.</p>
+
+      <h2>What it is</h2>
+      <p>
+        Wikwok turns Wikipedia into a full-screen, vertical swipe feed. Every swipe serves a random article — a
+        photo, the title, a short description and the opening extract — with search, trending topics and an in-app
+        reader one tap away. No account, no algorithm, no scrolling past the same feed twice.
+      </p>
+
+      <h2>How it works</h2>
+      <ul>
+        <li><strong>Static and serverless.</strong> The whole app is a small bundle of HTML, CSS and JavaScript hosted on GitHub Pages. There is no backend and nothing to log into.</li>
+        <li><strong>Content straight from Wikipedia.</strong> Articles, thumbnails and trending pageview counts are fetched directly from Wikipedia and Wikimedia APIs in your browser.</li>
+        <li><strong>Local-only memory.</strong> Likes, saved articles, the list of articles you have already seen and your language choice are stored in your device’s <code>localStorage</code>. They never leave your browser.</li>
+        <li><strong>Light by design.</strong> No web fonts, no icon fonts, no animation library — the first load is a few tens of kilobytes so it stays usable on slow connections and cheap phones.</li>
+      </ul>
+
+      <h2>Credits &amp; license</h2>
+      <div class="card">
+        <p>
+          Article text and images come from Wikipedia and Wikimedia Commons and are available under the
+          <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">Creative Commons Attribution-ShareAlike 4.0</a>
+          license unless noted otherwise. Wikwok is independent and is not affiliated with or endorsed by the Wikimedia Foundation.
+        </p>
+      </div>
+
+      <h2>Source</h2>
+      <p>
+        Wikwok is open source on <a href="https://github.com/rizperdana/wikwok" rel="noopener">GitHub</a>. Issues and pull
+        requests are welcome.
+      </p>
+
+      <footer>
+        <nav>
+          <a href="%BASE_URL%">Feed</a>
+          <a href="%BASE_URL%about/">About</a>
+          <a href="%BASE_URL%privacy/">Privacy</a>
+          <a href="%BASE_URL%terms/">Terms</a>
+          <a href="%BASE_URL%contact/">Contact</a>
+        </nav>
+        © Wikwok · Content from Wikipedia, CC BY-SA 4.0
+      </footer>
+    </div>
+  </body>
+</html>

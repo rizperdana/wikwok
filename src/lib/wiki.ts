@@ -30,20 +30,34 @@ function ymd(d: Date): string {
   return `${y}/${m}/${day}`;
 }
 
+export function trendingUrlFor(lang: string, date: Date): string {
+  return `https://wikimedia.org/api/rest_v1/metrics/pageviews/top/${lang}.wikipedia/all-access/${ymd(date)}`;
+}
+
 /** Top daily pageviews for "yesterday" (UTC), with today as the fallback date. */
 export function trendingUrls(lang: string, now: Date = new Date()): string[] {
   const yesterday = new Date(now);
   yesterday.setUTCDate(yesterday.getUTCDate() - 1);
-  const base = (date: string) =>
-    `https://wikimedia.org/api/rest_v1/metrics/pageviews/top/${lang}.wikipedia/all-access/${date}`;
-  return [base(ymd(yesterday)), base(ymd(now))];
+  return [trendingUrlFor(lang, yesterday), trendingUrlFor(lang, now)];
 }
 
 export function trendingFallbackLangUrl(lang: string, now: Date = new Date()): string {
   if (lang === 'en') return trendingUrls('en', now)[0];
   const yesterday = new Date(now);
   yesterday.setUTCDate(yesterday.getUTCDate() - 1);
-  return `https://wikimedia.org/api/rest_v1/metrics/pageviews/top/en.wikipedia/all-access/${ymd(yesterday)}`;
+  return trendingUrlFor('en', yesterday);
+}
+
+export async function fetchText(url: string, timeoutMs = 12000): Promise<string> {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { signal: ctl.signal });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.text();
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 export async function fetchJson(url: string, timeoutMs = 7000): Promise<unknown> {
