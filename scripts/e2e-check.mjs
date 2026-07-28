@@ -37,7 +37,9 @@ page.on('console', (m) => {
 page.on('pageerror', (e) => consoleErrors.push(`pageerror: ${e.message}`));
 page.on('requestfailed', (r) => {
   const u = r.url();
-  if (!u.includes('fonts.gstatic') && !u.includes('googlesyndication')) failedRequests.push(`${u} ${r.failure()?.errorText}`);
+  const err = r.failure()?.errorText ?? '';
+  if (err === 'net::ERR_ABORTED') return; // navigation/reload cancels in-flight image loads
+  if (!u.includes('fonts.gstatic') && !u.includes('googlesyndication')) failedRequests.push(`${u} ${err}`);
 });
 
 await page.goto(URL, { waitUntil: 'domcontentloaded' });
