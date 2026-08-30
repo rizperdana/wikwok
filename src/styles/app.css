@@ -45,12 +45,28 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
-/* Card imagery */
-@keyframes kenburns {
-  from { transform: scale(1.08); }
-  to { transform: scale(1); }
+/* Card imagery: four looping Ken Burns variants so every photo drifts differently */
+@keyframes kb-a {
+  0% { transform: scale(1.02) translate3d(0, 0, 0); }
+  100% { transform: scale(1.14) translate3d(-2%, -2%, 0); }
 }
-.kenburns { animation: kenburns 14s ease-out both; will-change: transform; }
+@keyframes kb-b {
+  0% { transform: scale(1.14) translate3d(2%, 1%, 0); }
+  100% { transform: scale(1.02) translate3d(-1%, -1%, 0); }
+}
+@keyframes kb-c {
+  0% { transform: scale(1.04) translate3d(-3%, 1%, 0); }
+  100% { transform: scale(1.16) translate3d(2%, -3%, 0); }
+}
+@keyframes kb-d {
+  0% { transform: scale(1.16) translate3d(1%, 3%, 0); }
+  100% { transform: scale(1.03) translate3d(-2%, -2%, 0); }
+}
+.kb-a, .kb-b, .kb-c, .kb-d { will-change: transform; animation-duration: 18s; animation-timing-function: ease-in-out; animation-iteration-count: infinite; animation-direction: alternate; }
+.kb-a { animation-name: kb-a; }
+.kb-b { animation-name: kb-b; }
+.kb-c { animation-name: kb-c; }
+.kb-d { animation-name: kb-d; }
 
 @keyframes heartburst {
   0% { transform: scale(0.3) rotate(-12deg); opacity: 0; }
@@ -73,7 +89,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .sheet-in { animation: sheetup 200ms ease-out both; }
 
 @media (prefers-reduced-motion: reduce) {
-  .kenburns, .heart-burst, .toast, .sheet-in { animation: none; }
+  .kb-a, .kb-b, .kb-c, .kb-d, .heart-burst, .toast, .sheet-in { animation: none; }
   .snap { scroll-behavior: auto; }
 }
 

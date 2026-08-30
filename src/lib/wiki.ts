@@ -23,6 +23,12 @@ export function pageHtmlUrl(lang: string, title: string): string {
   return `https://${lang}.wikipedia.org/api/rest_v1/page/html/${encodeURIComponent(title.replace(/ /g, '_'))}`;
 }
 
+/** Last-resort image for articles without a lead thumbnail: search Wikimedia Commons by title. */
+export function commonsImageSearchUrl(title: string): string {
+  const q = encodeURIComponent(`${title} filetype:bitmap`);
+  return `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${q}&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=640&format=json&formatversion=2&origin=*`;
+}
+
 function ymd(d: Date): string {
   const y = d.getUTCFullYear();
   const m = String(d.getUTCMonth() + 1).padStart(2, '0');

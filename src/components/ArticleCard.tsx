@@ -1,7 +1,13 @@
-import { useRef, useState } from 'preact/hooks';
-import type { WikiArticle } from '../lib/normalize';
-import { gradientFor } from '../lib/hash';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import type { Thumb, WikiArticle } from '../lib/normalize';
+import { normalizeCommonsImage } from '../lib/normalize';
+import { commonsImageSearchUrl, fetchJson } from '../lib/wiki';
+import { gradientFor, hashString } from '../lib/hash';
+import { pickCatGif } from '../lib/cats';
+import { SITE } from '../config/site';
 import { HeartIcon, ExpandIcon } from './icons';
+
+const fallbackCache = new Map<string, Thumb | undefined>();
 
 interface ArticleCardProps {
   article: WikiArticle;
@@ -13,26 +19,57 @@ interface ArticleCardProps {
   onRead: (article: WikiArticle) => void;
 }
 
+const KENBURNS = ['kb-a', 'kb-b', 'kb-c', 'kb-d'] as const;
+
 export function ArticleCard({ article, active, mountImage, reducedMotion, onLike, onRead }: ArticleCardProps) {
   const [burst, setBurst] = useState(false);
   const [imgOk, setImgOk] = useState(true);
+  const [fallback, setFallback] = useState<Thumb | undefined>(() => fallbackCache.get(article.id));
+  const [cat] = useState(() => pickCatGif());
   const lastTapRef = useRef(0);
   const burstTimer = useRef<number | undefined>(undefined);
+
+  // Lead thumbnail missing or failed to load: ask Wikimedia Commons for a suitable image.
+  useEffect(() => {
+    if (article.thumbnail?.source && imgOk) return;
+    if (fallbackCache.has(article.id)) {
+      setFallback(fallbackCache.get(article.id));
+      return;
+    }
+    let cancelled = false;
+    fetchJson(commonsImageSearchUrl(article.title), 7000)
+      .then((payload) => {
+        const found = normalizeCommonsImage(payload);
+        fallbackCache.set(article.id, found);
+        if (!cancelled) setFallback(found);
+      })
+      .catch(() => {
+        fallbackCache.set(article.id, undefined);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [article.id, article.title, article.thumbnail, imgOk]);
 
   const handlePointerUp = () => {
     const now = Date.now();
     if (now - lastTapRef.current < 320) {
       lastTapRef.current = 0;
-      onLike(article, true);
       setBurst(true);
       window.clearTimeout(burstTimer.current);
-      burstTimer.current = window.setTimeout(() => setBurst(false), 720);
+      burstTimer.current = window.setTimeout(() => setBurst(false), 700);
+      onLike(article, true);
     } else {
       lastTapRef.current = now;
     }
   };
 
-  const showImage = mountImage && article.thumbnail?.source && imgOk;
+  const imageSrc =
+    imgOk && article.thumbnail?.source ? article.thumbnail.source : fallback?.source ? fallback.source : undefined;
+  const showImage = mountImage && Boolean(imageSrc);
+  const showCat = mountImage && !showImage;
+  const kbClass = KENBURNS[hashString(article.id) % KENBURNS.length];
+  const motionClass = active && !reducedMotion ? kbClass : '';
   const extract = article.extract.length > 230 ? `${article.extract.slice(0, 230).trimEnd()}…` : article.extract;
 
   return (
@@ -46,9 +83,9 @@ export function ArticleCard({ article, active, mountImage, reducedMotion, onLike
       {/* Background layer */}
       <div class="absolute inset-0" style={{ background: gradientFor(article.id) }}>
         {showImage && (
-          <div class={active && !reducedMotion ? 'kenburns absolute inset-0' : 'absolute inset-0'}>
+          <div class={`${motionClass} absolute inset-0`} data-kenburns={motionClass || undefined}>
             <img
-              src={article.thumbnail!.source}
+              src={imageSrc}
               alt=""
               class="h-full w-full object-cover"
               loading={active ? 'eager' : 'lazy'}
@@ -59,7 +96,19 @@ export function ArticleCard({ article, active, mountImage, reducedMotion, onLike
             />
           </div>
         )}
-        {!article.thumbnail?.source && (
+        {showCat && (
+          <div class={`${motionClass} absolute inset-0`} data-kenburns={motionClass || undefined}>
+            <img
+              src={`${SITE.base}cats/${cat.file}`}
+              alt=""
+              class="h-full w-full object-cover opacity-70"
+              loading="lazy"
+              decoding="async"
+              draggable={false}
+            />
+          </div>
+        )}
+        {!showImage && !showCat && !article.thumbnail?.source && (
           <div class="absolute inset-0 grid place-items-center opacity-25">
             <span class="text-7xl font-black tracking-tighter">W</span>
           </div>
@@ -98,6 +147,20 @@ export function ArticleCard({ article, active, mountImage, reducedMotion, onLike
           </a>
           <span aria-hidden="true">·</span>
           <span>CC BY-SA 4.0</span>
+          {showCat && (
+            <>
+              <span aria-hidden="true">·</span>
+              <a
+                href="https://wikimedia.org/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="underline decoration-white/30 underline-offset-2 hover:text-white"
+                onClick={(e) => e.stopPropagation()}
+              >
+                Commons
+              </a>
+            </>
+          )}
         </div>
         <button
           type="button"

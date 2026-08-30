@@ -69,6 +69,29 @@ export function normalizePage(raw: unknown, lang: string): WikiArticle | null {
   };
 }
 
+export function normalizeCommonsImage(payload: unknown): Thumb | undefined {
+  if (!isRecord(payload) || !isRecord(payload.query)) return undefined;
+  for (const raw of asArray(payload.query.pages)) {
+    if (!isRecord(raw)) continue;
+    const title = isString(raw.title) ? raw.title.toLowerCase() : '';
+    if (/(logo|icon|flag|seal|coat[_ ]of[_ ]arms|symbol|diagram|map)/.test(title)) continue;
+    const info = asArray(raw.imageinfo)[0];
+    if (!isRecord(info)) continue;
+    const mime = isString(info.mime) ? info.mime : '';
+    if (!/^image\/(jpeg|png|webp)$/.test(mime)) continue;
+    const width = isNumber(info.width) ? info.width : 0;
+    if (width < 300) continue;
+    const src = isString(info.thumburl) ? info.thumburl : isString(info.url) ? info.url : '';
+    if (!src) continue;
+    return {
+      source: stripUtm(src),
+      width: isNumber(info.thumbwidth) ? info.thumbwidth : undefined,
+      height: isNumber(info.thumbheight) ? info.thumbheight : undefined,
+    };
+  }
+  return undefined;
+}
+
 export function normalizeQuery(payload: unknown, lang: string): WikiArticle[] {
   if (!isRecord(payload) || !isRecord(payload.query)) return [];
   const pages = asArray(payload.query.pages);

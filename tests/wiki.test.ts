@@ -5,6 +5,7 @@ import {
   prefixUrl,
   searchUrl,
   pageHtmlUrl,
+  commonsImageSearchUrl,
   trendingUrls,
   trendingFallbackLangUrl,
 } from '../src/lib/wiki';
@@ -35,6 +36,15 @@ describe('wiki URL builders', () => {
 
   it('builds page HTML URLs with underscores', () => {
     expect(pageHtmlUrl('en', 'Black hole')).toBe('https://en.wikipedia.org/api/rest_v1/page/html/Black_hole');
+  });
+
+  it('builds a Commons bitmap search URL for fallback images', () => {
+    const url = commonsImageSearchUrl('Chak, Sindh');
+    expect(url).toContain('commons.wikimedia.org/w/api.php');
+    expect(url).toContain('generator=search');
+    expect(url).toContain('gsrnamespace=6');
+    expect(url).toContain('Chak%2C%20Sindh%20filetype%3Abitmap');
+    expect(url).toContain('origin=*');
   });
 
   it('uses UTC yesterday first for trending and today as fallback', () => {

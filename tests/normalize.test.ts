@@ -4,6 +4,7 @@ import {
   normalizeQuery,
   normalizeSuggestions,
   normalizeTrending,
+  normalizeCommonsImage,
   stripUtm,
   formatViews,
 } from '../src/lib/normalize';
@@ -98,6 +99,47 @@ describe('normalizeTrending', () => {
     const out = normalizeTrending({ items: [{ articles }] });
     expect(out.length).toBe(10);
     expect(out[0]).toEqual({ title: 'Article 0', views: 100 });
+  });
+});
+
+describe('normalizeCommonsImage', () => {
+  const page = (title: string, info: Record<string, unknown>) => ({ query: { pages: [{ title, imageinfo: [info] }] } });
+
+  it('picks the first usable bitmap thumbnail and strips tracking query', () => {
+    const out = normalizeCommonsImage(
+      page('File:Village view.jpg', {
+        mime: 'image/jpeg',
+        width: 1600,
+        thumbwidth: 640,
+        thumbheight: 480,
+        thumburl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/v.jpg/640px-v.jpg?utm_source=commons.wikimedia.org',
+      }),
+    );
+    expect(out).toEqual({
+      source: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/v.jpg/640px-v.jpg',
+      width: 640,
+      height: 480,
+    });
+  });
+
+  it('skips logos, svg, and tiny images', () => {
+    const payload = {
+      query: {
+        pages: [
+          { title: 'File:Coat of arms.svg', imageinfo: [{ mime: 'image/svg+xml', width: 400, thumburl: 'https://x/1' }] },
+          { title: 'File:Logo.png', imageinfo: [{ mime: 'image/png', width: 800, thumburl: 'https://x/2' }] },
+          { title: 'File:Tiny.jpg', imageinfo: [{ mime: 'image/jpeg', width: 120, thumburl: 'https://x/3' }] },
+          { title: 'File:Good.jpg', imageinfo: [{ mime: 'image/jpeg', width: 900, thumburl: 'https://x/4' }] },
+        ],
+      },
+    };
+    expect(normalizeCommonsImage(payload)?.source).toBe('https://x/4');
+  });
+
+  it('returns undefined for empty or malformed payloads', () => {
+    expect(normalizeCommonsImage(null)).toBeUndefined();
+    expect(normalizeCommonsImage({})).toBeUndefined();
+    expect(normalizeCommonsImage({ query: { pages: [] } })).toBeUndefined();
   });
 });
 

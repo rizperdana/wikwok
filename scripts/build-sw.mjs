@@ -29,7 +29,7 @@ for (const f of files) {
     precache.push(`${BASE}${f.replace(/index\.html$/, '')}`);
     continue;
   }
-  if (f.startsWith('assets/') || f.startsWith('icons/') || f === 'manifest.webmanifest') {
+  if (f.startsWith('assets/') || f.startsWith('icons/') || f.startsWith('cats/') || f === 'manifest.webmanifest') {
     precache.push(`${BASE}${f}`);
   }
 }

@@ -238,6 +238,44 @@ const afterKey = await dp.evaluate(() => document.querySelector('.snap')?.scroll
 check('ArrowDown moves to next card', afterKey > beforeKey, `${beforeKey} → ${afterKey}`);
 await desktop.close();
 
+// Ken Burns animation on the active card's image layer.
+await page.goto(URL, { waitUntil: 'domcontentloaded' });
+await page.waitForSelector('section[data-article-id]', { timeout: 15000 });
+await page.waitForTimeout(600);
+const kbCount = await page.locator('[data-kenburns]').count();
+check('active card image uses a Ken Burns animation', kbCount > 0, `${kbCount} animated layers`);
+const kbName = kbCount > 0 ? await page.locator('[data-kenburns]').first().getAttribute('data-kenburns') : null;
+check('Ken Burns variant classes are applied', /^kb-[a-d]$/.test(kbName ?? ''), `class=${kbName}`);
+
+// Support card: random cat gif + unhinged message. It appears every 8–10 articles, so top up the feed.
+for (let i = 0; i < 40; i++) {
+  const found = await page.evaluate(() => {
+    const el = document.querySelector('[aria-label="Support Wikwok"]');
+    if (el) {
+      el.scrollIntoView({ block: 'start' });
+      return true;
+    }
+    const scroller = document.querySelector('.snap');
+    if (scroller) scroller.scrollTop = scroller.scrollHeight;
+    return false;
+  });
+  await page.waitForTimeout(400);
+  if (found) break;
+}
+await page.waitForTimeout(600);
+const cat = await page.evaluate(() => {
+  const wrap = document.querySelector('[aria-label="Support Wikwok"]');
+  const img = wrap?.querySelector('img');
+  return {
+    src: img?.getAttribute('src') ?? '',
+    loaded: Boolean(img && img.complete && img.naturalWidth > 0),
+    message: wrap?.querySelector('h2')?.textContent ?? '',
+  };
+});
+check('support card shows a cat gif', cat.src.startsWith('/wikwok/cats/') && cat.loaded, `${cat.src} loaded=${cat.loaded}`);
+check('support card shows an unhinged message', cat.message.length > 20, `"${cat.message.slice(0, 60)}…"`);
+await page.screenshot({ path: `${OUT}/14-support-card.png` });
+
 check('no console errors', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '));
 check('no failed requests (non-font)', failedRequests.length === 0, failedRequests.slice(0, 3).join(' | '));
 
