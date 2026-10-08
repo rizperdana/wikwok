@@ -3,8 +3,7 @@ import type { Thumb, WikiArticle } from '../lib/normalize';
 import { normalizeCommonsImage } from '../lib/normalize';
 import { commonsImageSearchUrl, fetchJson } from '../lib/wiki';
 import { gradientFor, hashString } from '../lib/hash';
-import { pickCatGif } from '../lib/cats';
-import { SITE } from '../config/site';
+import { useCatGif } from '../hooks/useCatGif';
 import { HeartIcon, ExpandIcon } from './icons';
 
 const fallbackCache = new Map<string, Thumb | undefined>();
@@ -25,7 +24,7 @@ export function ArticleCard({ article, active, mountImage, reducedMotion, onLike
   const [burst, setBurst] = useState(false);
   const [imgOk, setImgOk] = useState(true);
   const [fallback, setFallback] = useState<Thumb | undefined>(() => fallbackCache.get(article.id));
-  const [cat] = useState(() => pickCatGif());
+  const cat = useCatGif();
   const lastTapRef = useRef(0);
   const burstTimer = useRef<number | undefined>(undefined);
 
@@ -99,7 +98,7 @@ export function ArticleCard({ article, active, mountImage, reducedMotion, onLike
         {showCat && (
           <div class={`${motionClass} absolute inset-0`} data-kenburns={motionClass || undefined}>
             <img
-              src={`${SITE.base}cats/${cat.file}`}
+              src={cat.src}
               alt=""
               class="h-full w-full object-cover opacity-70"
               loading="lazy"

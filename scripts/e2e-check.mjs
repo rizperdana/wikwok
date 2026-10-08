@@ -272,7 +272,8 @@ const cat = await page.evaluate(() => {
     message: wrap?.querySelector('h2')?.textContent ?? '',
   };
 });
-check('support card shows a cat gif', cat.src.startsWith('/wikwok/cats/') && cat.loaded, `${cat.src} loaded=${cat.loaded}`);
+const catSrcOk = cat.src.startsWith('/wikwok/cats/') || /^https:\/\/media\d*\.giphy\.com\//.test(cat.src);
+check('support card shows a cat gif', catSrcOk && cat.loaded, `${cat.src.slice(0, 80)} loaded=${cat.loaded}`);
 check('support card shows an unhinged message', cat.message.length > 20, `"${cat.message.slice(0, 60)}…"`);
 await page.screenshot({ path: `${OUT}/14-support-card.png` });
 

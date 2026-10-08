@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import { MONETIZATION } from '../config/monetization';
-import { SITE } from '../config/site';
-import { pickCatGif, pickCatMessage } from '../lib/cats';
+import { pickCatMessage } from '../lib/cats';
+import { useCatGif } from '../hooks/useCatGif';
 import { AdSlot } from './AdSlot';
 import { CoffeeIcon, ExternalIcon } from './icons';
 
@@ -12,7 +12,7 @@ interface SupportCardProps {
 export function SupportCard({ seed }: SupportCardProps) {
   const url = MONETIZATION.saweriaUrl;
   // Deterministic per support card (stable across re-renders), random across cards.
-  const [cat] = useState(() => pickCatGif(seed));
+  const cat = useCatGif(seed);
   const [message] = useState(() => pickCatMessage(seed));
   if (!url) return null;
 
@@ -28,7 +28,7 @@ export function SupportCard({ seed }: SupportCardProps) {
         <CoffeeIcon size={30} />
       </div>
       <img
-        src={`${SITE.base}cats/${cat.file}`}
+        src={cat.src}
         alt={cat.alt}
         width="144"
         height="144"

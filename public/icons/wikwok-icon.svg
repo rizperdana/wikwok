@@ -1,24 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- Black rounded background -->
-  <rect x="32" y="32" width="448" height="448" rx="90" fill="#000000"/>
-  
-  <!-- White W with cyan and magenta outline -->
-  <path d="M130 150 L180 340 L230 200 L256 340 L282 200 L332 340 L382 150" 
-        fill="none" 
-        stroke="#FE2C55" 
-        stroke-width="36" 
-        stroke-linecap="round" 
-        stroke-linejoin="round"/>
-  <path d="M130 150 L180 340 L230 200 L256 340 L282 200 L332 340 L382 150" 
-        fill="none" 
-        stroke="#25F4EE" 
-        stroke-width="20" 
-        stroke-linecap="round" 
-        stroke-linejoin="round"/>
-  <path d="M130 150 L180 340 L230 200 L256 340 L282 200 L332 340 L382 150" 
-        fill="none" 
-        stroke="white" 
-        stroke-width="8" 
-        stroke-linecap="round" 
-        stroke-linejoin="round"/>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14141b"/>
+      <stop offset="1" stop-color="#050506"/>
+    </linearGradient>
+    <linearGradient id="w" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#25f4ee"/>
+      <stop offset="0.5" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#fe2c55"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <rect x="14" y="14" width="484" height="484" rx="104" fill="none" stroke="#ffffff" stroke-opacity="0.08" stroke-width="4"/>
+  <!-- chromatic echo -->
+  <path d="M136 186 L190 366 L256 240 L322 366 L376 186"
+        fill="none" stroke="#25f4ee" stroke-width="64" stroke-linecap="round" stroke-linejoin="round"
+        transform="translate(-12 6)" opacity="0.9"/>
+  <path d="M136 186 L190 366 L256 240 L322 366 L376 186"
+        fill="none" stroke="#fe2c55" stroke-width="64" stroke-linecap="round" stroke-linejoin="round"
+        transform="translate(12 -6)" opacity="0.9"/>
+  <!-- W -->
+  <path d="M136 186 L190 366 L256 240 L322 366 L376 186"
+        fill="none" stroke="url(#w)" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- swipe hint above -->
+  <path d="M190 116 L256 68 L322 116" fill="none" stroke="#ffffff" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
 </svg>

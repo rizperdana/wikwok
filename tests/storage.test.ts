@@ -36,6 +36,13 @@ describe('storage', () => {
     expect(() => writeJson('k', { big: true }, throwing)).not.toThrow();
   });
   it('exposes stable keys', () => {
-    expect(KEYS).toEqual({ lang: 'wikwok:lang', likes: 'wikwok:likes', saves: 'wikwok:saves', seen: 'wikwok:seen' });
+    expect(KEYS).toEqual({
+      lang: 'wikwok:lang',
+      likes: 'wikwok:likes',
+      saves: 'wikwok:saves',
+      seen: 'wikwok:seen',
+      gifs: 'wikwok:gifs',
+      giphyCalls: 'wikwok:giphy-calls',
+    });
   });
 });

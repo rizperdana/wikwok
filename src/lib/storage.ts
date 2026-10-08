@@ -36,4 +36,6 @@ export const KEYS = {
   likes: 'wikwok:likes',
   saves: 'wikwok:saves',
   seen: 'wikwok:seen',
+  gifs: 'wikwok:gifs',
+  giphyCalls: 'wikwok:giphy-calls',
 } as const;
