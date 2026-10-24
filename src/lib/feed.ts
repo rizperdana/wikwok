@@ -19,6 +19,16 @@ export function createFeed(rnd: () => number = Math.random, min = 8, max = 10): 
   return { items: [], sinceLastSupport: 0, nextSupportGap: randGap(min, max, rnd) };
 }
 
+/** Start a feed with the last article the user was reading (if it belongs to the current language). */
+export function seedFeed(state: FeedState, article: WikiArticle | null): FeedState {
+  if (!article || state.items.length > 0) return state;
+  return {
+    ...state,
+    items: [{ type: 'article', id: article.id, article }],
+    sinceLastSupport: state.sinceLastSupport + 1,
+  };
+}
+
 export interface SeenLike {
   has(id: string): boolean;
 }

@@ -11,6 +11,26 @@
   "theme_color": "#060606",
   "lang": "en",
   "categories": ["education", "books", "reference"],
+  "shortcuts": [
+    {
+      "name": "Search Wikipedia",
+      "short_name": "Search",
+      "url": "/wikwok/?tab=search",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Trending",
+      "short_name": "Trending",
+      "url": "/wikwok/?tab=trending",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Saved articles",
+      "short_name": "Saved",
+      "url": "/wikwok/?tab=saved",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ],
   "icons": [
     {
       "src": "icons/icon-192.png",

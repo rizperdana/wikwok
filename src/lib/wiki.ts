@@ -78,14 +78,4 @@ export async function fetchJson(url: string, timeoutMs = 7000): Promise<unknown>
   }
 }
 
-export async function fetchJsonList(urls: string[]): Promise<unknown[]> {
-  const out: unknown[] = [];
-  for (const url of urls) {
-    try {
-      return [await fetchJson(url)];
-    } catch {
-      out.push(undefined);
-    }
-  }
-  return out;
-}
+

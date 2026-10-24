@@ -3,12 +3,15 @@ import { preprocessHtml, wikiTitleFromHref, makeSafeExternal } from '../src/lib/
 
 describe('preprocessHtml', () => {
   it('rewrites relative hrefs and image sources to absolute wiki URLs', () => {
-    const html = '<a href="./Black_hole">x</a><img src="./File:C.jpg"><a href="/wiki/Cat">c</a><img src="//upload.wikimedia.org/a.jpg">';
+    const html =
+      '<a href="./Black_hole">x</a><img src="./File:C.jpg"><a href="/wiki/Cat">c</a>' +
+      '<img src="//upload.wikimedia.org/a.jpg"><img src="//thumb.wikimedia.org/wikipedia/commons/thumb/x/330px-x.jpg">';
     const out = preprocessHtml(html, 'en');
     expect(out).toContain('href="https://en.wikipedia.org/wiki/Black_hole"');
     expect(out).toContain('src="https://en.wikipedia.org/wiki/File:C.jpg"');
     expect(out).toContain('href="https://en.wikipedia.org/wiki/Cat"');
     expect(out).toContain('src="https://upload.wikimedia.org/a.jpg"');
+    expect(out).toContain('src="https://thumb.wikimedia.org/wikipedia/commons/thumb/x/330px-x.jpg"');
   });
 
   it('uses the article language for the base', () => {

@@ -7,6 +7,7 @@ import type { WikiArticle } from './lib/normalize';
 import { shareArticle } from './lib/share';
 import { createSeenStore } from './lib/seen';
 import { fetchSummaryArticle } from './lib/summary';
+import { parseDeepLink } from './lib/deeplink';
 import { useRandomFeed } from './hooks/useFeed';
 import { useMedia } from './hooks/useMedia';
 import { Feed } from './components/Feed';
@@ -110,6 +111,30 @@ export function App() {
     [showToast],
   );
 
+  const handleActiveChange = useCallback((article: WikiArticle) => {
+    writeJson(KEYS.active, {
+      id: article.id,
+      title: article.title,
+      extract: article.extract,
+      description: article.description,
+      thumbnail: article.thumbnail,
+      lang: article.lang,
+      url: article.url,
+    });
+  }, []);
+
+  // Deep link: /wikwok/?article=Title&lang=en opens the reader on launch.
+  useEffect(() => {
+    const link = parseDeepLink(window.location.search);
+    if (link.tab) setTab(link.tab);
+    if (!link.article) return;
+    void fetchSummaryArticle(link.article.lang, link.article.title).then((article) => {
+      if (article) setReaderStack((prev) => [...prev, article]);
+    });
+    // Remove the query so a reload does not reopen the same article.
+    window.history.replaceState(null, '', window.location.pathname);
+  }, []);
+
   const handleRead = useCallback((article: WikiArticle) => {
     setReaderStack((prev) => [...prev, article]);
   }, []);
@@ -153,6 +178,7 @@ export function App() {
             isLiked={(id) => likeIds.has(id)}
             isSaved={(id) => saveIds.has(id)}
             reducedMotion={reducedMotion}
+            onActiveChange={handleActiveChange}
             onLike={handleLike}
             onSave={handleSave}
             onShare={handleShare}

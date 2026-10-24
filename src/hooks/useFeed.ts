@@ -1,9 +1,35 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
-import { appendArticles, createFeed, type FeedItem, type FeedState } from '../lib/feed';
+import { appendArticles, createFeed, seedFeed, type FeedItem, type FeedState } from '../lib/feed';
 import { fetchJson, randomUrl } from '../lib/wiki';
-import { normalizeQuery } from '../lib/normalize';
+import { normalizeQuery, type WikiArticle, type Thumb } from '../lib/normalize';
+import { isRecord, isString, isNumber } from '../lib/guards';
 import { MONETIZATION } from '../config/monetization';
+import { readJson, KEYS } from '../lib/storage';
 import type { SeenStore } from '../lib/seen';
+
+function loadResumeArticle(lang: string): WikiArticle | null {
+  const raw = readJson<unknown>(KEYS.active, null);
+  if (!isRecord(raw)) return null;
+  if (raw.lang !== lang) return null;
+  if (!isString(raw.id) || !isString(raw.title) || !isString(raw.extract) || !isString(raw.url)) return null;
+  let thumbnail: Thumb | undefined;
+  if (isRecord(raw.thumbnail) && isString(raw.thumbnail.source)) {
+    thumbnail = {
+      source: raw.thumbnail.source,
+      width: isNumber(raw.thumbnail.width) ? raw.thumbnail.width : undefined,
+      height: isNumber(raw.thumbnail.height) ? raw.thumbnail.height : undefined,
+    };
+  }
+  return {
+    id: raw.id,
+    title: raw.title,
+    extract: raw.extract,
+    lang,
+    url: raw.url,
+    description: isString(raw.description) ? raw.description : undefined,
+    thumbnail,
+  };
+}
 
 const BATCH = 8;
 const MIN_GAP = MONETIZATION.supportEvery.min;
@@ -24,7 +50,9 @@ export interface FeedApi {
 }
 
 export function useRandomFeed({ lang, seen }: UseFeedOptions): FeedApi {
-  const [state, setState] = useState<FeedState>(() => createFeed(undefined, MIN_GAP, MAX_GAP));
+  const [state, setState] = useState<FeedState>(() =>
+    seedFeed(createFeed(undefined, MIN_GAP, MAX_GAP), loadResumeArticle(lang)),
+  );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const busyRef = useRef(false);
@@ -61,10 +89,12 @@ export function useRandomFeed({ lang, seen }: UseFeedOptions): FeedApi {
     }
   }, [seen]);
 
-  // Reset + reload whenever the language changes.
+  // Reset + reload whenever the language changes (seed with the last article read in that language).
   useEffect(() => {
     langRef.current = lang;
-    setState(createFeed(undefined, MIN_GAP, MAX_GAP));
+    const fresh = seedFeed(createFeed(undefined, MIN_GAP, MAX_GAP), loadResumeArticle(lang));
+    stateRef.current = fresh;
+    setState(fresh);
     setError(null);
     busyRef.current = false;
     void loadMore();

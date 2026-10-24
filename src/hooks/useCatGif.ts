@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'preact/hooks';
 import { loadCatPool, onCatPoolChange, pickCatGif, type CatGif } from '../lib/cats';
 
-/** Returns a cat GIF, preferring the cached Giphy pool and falling back to local copies. */
-export function useCatGif(seed?: string): CatGif {
+/**
+ * Returns a cat GIF, preferring the cached Giphy pool and falling back to local copies.
+ * `enabled` gates the hourly Giphy fetch so cards never seen in the viewport cost no quota.
+ */
+export function useCatGif(seed?: string, enabled = true): CatGif {
   const [gif, setGif] = useState(() => pickCatGif(seed));
   useEffect(() => {
+    if (!enabled) return;
     let alive = true;
     const update = () => {
       if (alive) setGif(pickCatGif(seed));
@@ -15,6 +19,6 @@ export function useCatGif(seed?: string): CatGif {
       alive = false;
       off();
     };
-  }, [seed]);
+  }, [seed, enabled]);
   return gif;
 }

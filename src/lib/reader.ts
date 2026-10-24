@@ -9,7 +9,7 @@ export function preprocessHtml(html: string, lang: string): string {
   const base = wikiBase(lang);
   return html
     .replace(/\b(href|src)="\.\//g, (_m, attr: string) => `${attr}="${base}/wiki/`)
-    .replace(/\b(href|src)="\/\/upload\./g, (_m, attr: string) => `${attr}="https://upload.`)
+    .replace(/\b(href|src)="\/\/(upload|thumb)\./g, (_m, attr: string, host: string) => `${attr}="https://${host}.`)
     .replace(/\b(srcset)="\.\//g, (_m, attr: string) => `${attr}="${base}/wiki/`)
     .replace(/\b(href|src)="\/wiki\//g, (_m, attr: string) => `${attr}="${base}/wiki/`);
 }

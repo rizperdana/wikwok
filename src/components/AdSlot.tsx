@@ -55,12 +55,14 @@ export function AdSlot({ kind }: AdSlotProps) {
       setActive('adsense');
       const client = adsense.client.startsWith('ca-') ? adsense.client : `ca-${adsense.client}`;
       loadScriptOnce('wikwok-adsense', `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${client}`);
-      try {
-        const w = window as unknown as { adsbygoogle?: unknown[] };
-        w.adsbygoogle = w.adsbygoogle || [];
-        w.adsbygoogle.push({});
-      } catch {
-        // ad blocker or script not loaded yet
+      if (adsense.slot) {
+        try {
+          const w = window as unknown as { adsbygoogle?: unknown[] };
+          w.adsbygoogle = w.adsbygoogle || [];
+          w.adsbygoogle.push({});
+        } catch {
+          // ad blocker or script not loaded yet
+        }
       }
       return;
     }
@@ -86,11 +88,12 @@ export function AdSlot({ kind }: AdSlotProps) {
 
   return (
     <div ref={ref} class="w-full my-3" data-ad-slot={kind}>
-      {active === 'adsense' && (
+      {active === 'adsense' && MONETIZATION.adsense.slot && (
         <ins
           class="adsbygoogle"
           style="display:block"
           data-ad-client={MONETIZATION.adsense.client}
+          data-ad-slot={MONETIZATION.adsense.slot}
           data-ad-format="auto"
           data-full-width-responsive="true"
         />

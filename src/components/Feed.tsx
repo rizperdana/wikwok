@@ -10,6 +10,7 @@ interface FeedProps {
   isLiked: (id: string) => boolean;
   isSaved: (id: string) => boolean;
   reducedMotion: boolean;
+  onActiveChange?: (article: WikiArticle) => void;
   onLike: (article: WikiArticle, forceLike?: boolean) => void;
   onSave: (article: WikiArticle) => void;
   onShare: (article: WikiArticle) => void;
@@ -27,6 +28,7 @@ export function Feed({
   isLiked,
   isSaved,
   reducedMotion,
+  onActiveChange,
   onLike,
   onSave,
   onShare,
@@ -112,6 +114,11 @@ export function Feed({
 
   const activeItem = items[active];
   const activeArticle = activeItem?.type === 'article' ? activeItem.article : null;
+  const onActiveChangeRef = useRef(onActiveChange);
+  onActiveChangeRef.current = onActiveChange;
+  useEffect(() => {
+    if (activeArticle) onActiveChangeRef.current?.(activeArticle);
+  }, [activeArticle]);
 
   return (
     <div class="relative h-full w-full overflow-hidden">
@@ -135,7 +142,7 @@ export function Feed({
                 onRead={onRead}
               />
             ) : (
-              <SupportCard seed={item.id} />
+              <SupportCard seed={item.id} active={index === active} />
             )}
           </div>
         ))}

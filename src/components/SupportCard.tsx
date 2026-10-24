@@ -7,12 +7,13 @@ import { CoffeeIcon, ExternalIcon } from './icons';
 
 interface SupportCardProps {
   seed: string;
+  active?: boolean;
 }
 
-export function SupportCard({ seed }: SupportCardProps) {
+export function SupportCard({ seed, active = false }: SupportCardProps) {
   const url = MONETIZATION.saweriaUrl;
   // Deterministic per support card (stable across re-renders), random across cards.
-  const cat = useCatGif(seed);
+  const cat = useCatGif(seed, active);
   const [message] = useState(() => pickCatMessage(seed));
   if (!url) return null;
 

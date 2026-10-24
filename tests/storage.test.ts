@@ -43,6 +43,7 @@ describe('storage', () => {
       seen: 'wikwok:seen',
       gifs: 'wikwok:gifs',
       giphyCalls: 'wikwok:giphy-calls',
+      active: 'wikwok:active',
     });
   });
 });

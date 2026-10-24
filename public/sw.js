@@ -104,8 +104,18 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Wikimedia images: cache-first with a cap.
-  if (url.hostname === 'upload.wikimedia.org' || url.hostname === 'thumb.wikimedia.org') {
+  // Reader HTML and summary responses: stale-while-revalidate so opened articles stay readable offline.
+  if (url.hostname.endsWith('.wikipedia.org') && url.pathname.startsWith('/api/rest_v1/page/')) {
+    event.respondWith(staleWhileRevalidate(request));
+    return;
+  }
+
+  // Wikimedia and Giphy images: cache-first with a cap.
+  if (
+    url.hostname === 'upload.wikimedia.org' ||
+    url.hostname === 'thumb.wikimedia.org' ||
+    /^media\d*\.giphy\.com$/.test(url.hostname)
+  ) {
     event.respondWith(
       cacheFirst(request, IMAGE_CACHE)
         .then((res) => {

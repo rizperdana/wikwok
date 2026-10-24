@@ -24,7 +24,8 @@ export function ArticleCard({ article, active, mountImage, reducedMotion, onLike
   const [burst, setBurst] = useState(false);
   const [imgOk, setImgOk] = useState(true);
   const [fallback, setFallback] = useState<Thumb | undefined>(() => fallbackCache.get(article.id));
-  const cat = useCatGif();
+  const catEnabled = mountImage && Boolean(article.thumbnail?.source ? !imgOk : true);
+  const cat = useCatGif(undefined, catEnabled);
   const lastTapRef = useRef(0);
   const burstTimer = useRef<number | undefined>(undefined);
 
@@ -87,7 +88,7 @@ export function ArticleCard({ article, active, mountImage, reducedMotion, onLike
               src={imageSrc}
               alt=""
               class="h-full w-full object-cover"
-              loading={active ? 'eager' : 'lazy'}
+              loading={mountImage ? 'eager' : 'lazy'}
               decoding="async"
               fetchpriority={active ? 'high' : 'auto'}
               onError={() => setImgOk(false)}

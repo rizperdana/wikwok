@@ -1,5 +1,8 @@
-export async function shareArticle(article: { title: string; url: string }): Promise<'shared' | 'copied' | 'failed'> {
-  const payload = { title: article.title, text: `${article.title} — via Wikwok`, url: article.url };
+import { buildArticleLink } from './deeplink';
+
+export async function shareArticle(article: { title: string; url: string; lang?: string }): Promise<'shared' | 'copied' | 'failed'> {
+  const url = article.lang ? buildArticleLink({ title: article.title, lang: article.lang }) : article.url;
+  const payload = { title: article.title, text: `${article.title} — via Wikwok`, url };
   if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
     try {
       await navigator.share(payload);
@@ -11,7 +14,7 @@ export async function shareArticle(article: { title: string; url: string }): Pro
   }
   try {
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      await navigator.clipboard.writeText(article.url);
+      await navigator.clipboard.writeText(url);
       return 'copied';
     }
   } catch {

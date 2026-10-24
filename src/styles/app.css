@@ -34,7 +34,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   height: 100%;
   overscroll-behavior: contain;
   scrollbar-width: none;
-  touch-action: pan-y;
+  touch-action: manipulation;
   -webkit-overflow-scrolling: touch;
   position: relative;
 }
