@@ -44,9 +44,9 @@ export const CAT_MESSAGES = [
   'If you do not donate, the cat will read you the article on tax law.',
 ] as const;
 
-/** Giphy free key: 100 calls/hour. We fetch one pool per browser per hour (max 12/h safety cap). */
+/** Giphy free key: 100 calls/hour. Set VITE_GIPHY_KEY at build time to use your own key. */
 const GIPHY = {
-  key: '',
+  key: (import.meta.env.VITE_GIPHY_KEY as string | undefined) ?? '',
   queries: ['silly cat', 'funny cat', 'unhinged cat', 'cat typing', 'cat meme'],
   ttlMs: 60 * 60 * 1000,
   maxCallsPerHour: 12,
@@ -139,6 +139,7 @@ async function fetchPool(): Promise<void> {
     pool = cache.gifs;
     return;
   }
+  if (!GIPHY.key) return;
   if (!hasBudget(now)) return;
 
   const query = GIPHY.queries[Math.floor(Math.random() * GIPHY.queries.length)]!;

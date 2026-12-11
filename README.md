@@ -50,6 +50,13 @@ npm run build      # vite build + service-worker injection + gzip budget check
 npm run preview    # http://127.0.0.1:4173/wikwok/
 ```
 
+The support card pulls cat GIFs from Giphy when `VITE_GIPHY_KEY` is set at build time (free key, opt-in). Leave it
+unset and the card falls back to the bundled static cat GIFs.
+
+```bash
+VITE_GIPHY_KEY=your_key npm run build
+```
+
 `scripts/e2e-check.mjs` is a manual Playwright run against the preview (not in CI):
 
 ```bash
