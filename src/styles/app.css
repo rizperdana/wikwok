@@ -95,6 +95,15 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .text-shadow { text-shadow: 0 1px 14px rgba(0, 0, 0, 0.65); }
 
+/* No-image card: title + extract are the hero, centered in the frame */
+.card-text-hero {
+  top: 0;
+  bottom: 0;
+  justify-content: center;
+  padding-top: calc(60px + env(safe-area-inset-top));
+  padding-bottom: calc(140px + env(safe-area-inset-bottom));
+}
+
 /* Device frame: full viewport on phones */
 .app-shell { height: 100dvh; width: 100%; }
 .device { position: relative; width: 100%; height: 100dvh; overflow: hidden; background: #060606; }

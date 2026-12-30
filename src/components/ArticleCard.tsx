@@ -83,32 +83,44 @@ export function ArticleCard({ article, active, mountImage, reducedMotion, onLike
       {/* Background layer */}
       <div class="absolute inset-0" style={{ background: gradientFor(article.id) }}>
         {showImage && (
-          <div class={`${motionClass} absolute inset-0`} data-kenburns={motionClass || undefined}>
+          <>
+            {/* Ambient backdrop: same image, blurred and scaled, so any letterbox edge blends in */}
             <img
               src={imageSrc}
               alt=""
-              class="h-full w-full object-cover"
+              aria-hidden="true"
+              class="absolute inset-0 h-full w-full scale-125 object-cover opacity-70 blur-2xl saturate-150"
               loading={mountImage ? 'eager' : 'lazy'}
               decoding="async"
-              fetchpriority={active ? 'high' : 'auto'}
-              onError={() => setImgOk(false)}
               draggable={false}
             />
-          </div>
+            <div class={`${motionClass} absolute inset-0`} data-kenburns={motionClass || undefined}>
+              <img
+                src={imageSrc}
+                alt=""
+                class="h-full w-full object-cover"
+                loading={mountImage ? 'eager' : 'lazy'}
+                decoding="async"
+                fetchpriority={active ? 'high' : 'auto'}
+                onError={() => setImgOk(false)}
+                draggable={false}
+              />
+            </div>
+          </>
         )}
         {showCat && (
           <div class={`${motionClass} absolute inset-0`} data-kenburns={motionClass || undefined}>
             <img
               src={cat.src}
               alt=""
-              class="h-full w-full object-cover opacity-70"
+              class="h-full w-full object-cover opacity-20 saturate-150"
               loading="lazy"
               decoding="async"
               draggable={false}
             />
           </div>
         )}
-        {!showImage && !showCat && !article.thumbnail?.source && (
+        {!showImage && !article.thumbnail?.source && showCat === false && (
           <div class="absolute inset-0 grid place-items-center opacity-25">
             <span class="text-7xl font-black tracking-tighter">W</span>
           </div>
@@ -125,16 +137,16 @@ export function ArticleCard({ article, active, mountImage, reducedMotion, onLike
       )}
 
       {/* Text block */}
-      <div class="card-text absolute inset-x-0 bottom-0 z-20 flex flex-col gap-2.5 px-4 pb-[calc(84px+env(safe-area-inset-bottom))] pr-20">
+      <div class={`card-text absolute inset-x-0 bottom-0 z-20 flex flex-col gap-2.5 px-4 pb-[calc(84px+env(safe-area-inset-bottom))] pr-20 ${showImage ? '' : 'card-text-hero'}`}>
         {article.description && (
           <span class="text-shadow w-fit rounded-full bg-white/12 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-white/85 backdrop-blur-sm">
             # {article.description}
           </span>
         )}
-        <h2 class="text-shadow line-clamp-3 text-[26px] font-black leading-[1.08] tracking-tight sm:text-3xl">
+        <h2 class={`text-shadow line-clamp-3 font-black leading-[1.08] tracking-tight ${showImage ? 'text-[26px] sm:text-3xl' : 'text-[38px] sm:text-5xl'}`}>
           {article.title}
         </h2>
-        <p class="text-shadow line-clamp-3 text-[15px] leading-snug text-white/90">{extract}</p>
+        <p class={`text-shadow line-clamp-3 leading-snug text-white/90 ${showImage ? 'text-[15px]' : 'text-[17px]'}`}>{extract}</p>
         <div class="mt-1 flex items-center gap-2 text-[11px] text-white/60">
           <a
             href={article.url}
