@@ -141,7 +141,7 @@ export function App() {
   }, []);
 
   const handleReaderNavigate = useCallback((article: WikiArticle) => {
-    setReaderStack((prev) => [...prev.slice(0, -1), article]);
+    setReaderStack((prev) => [...prev, article]);
   }, []);
 
   const handlePickLang = useCallback((code: string) => {
@@ -268,6 +268,7 @@ export function App() {
           <ReaderSheet
             article={topReader}
             onClose={() => setReaderStack((prev) => prev.slice(0, -1))}
+            onExitAll={() => setReaderStack([])}
             onNavigate={handleReaderNavigate}
           />
         )}

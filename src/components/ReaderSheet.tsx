@@ -8,6 +8,8 @@ import { pushModal, popModal, isTopModal } from '../lib/modalStack';
 interface ReaderSheetProps {
   article: WikiArticle;
   onClose: () => void;
+  /** Close the reader entirely (exit to feed), not just the top article. */
+  onExitAll: () => void;
   /** Open another wiki article in the reader (in-app link click). */
   onNavigate: (article: WikiArticle) => void;
 }
@@ -23,7 +25,7 @@ const SANITIZE_CONFIG = {
   ALLOW_DATA_ATTR: false,
 };
 
-export function ReaderSheet({ article, onClose, onNavigate }: ReaderSheetProps) {
+export function ReaderSheet({ article, onClose, onExitAll, onNavigate }: ReaderSheetProps) {
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [page, setPage] = useState<PageHtml | null>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -87,7 +89,7 @@ export function ReaderSheet({ article, onClose, onNavigate }: ReaderSheetProps) 
       }
     }
     root.scrollTop = 0;
-  }, [state, article.lang]);
+  }, [state, article.lang, article.title]);
 
   // Close on Escape (only when topmost), focus the dialog.
   const onCloseRef = useRef(onClose);
@@ -128,7 +130,7 @@ export function ReaderSheet({ article, onClose, onNavigate }: ReaderSheetProps) 
         <button
           type="button"
           class="grid h-10 w-10 place-items-center rounded-full text-white/80 hover:bg-white/10"
-          aria-label="Close reader"
+          aria-label="Back"
           onClick={onClose}
         >
           <ChevronLeftIcon size={22} />
@@ -146,8 +148,8 @@ export function ReaderSheet({ article, onClose, onNavigate }: ReaderSheetProps) 
         <button
           type="button"
           class="grid h-10 w-10 place-items-center rounded-full text-white/80 hover:bg-white/10"
-          aria-label="Close"
-          onClick={onClose}
+          aria-label="Close reader"
+          onClick={onExitAll}
         >
           <CloseIcon size={20} />
         </button>
