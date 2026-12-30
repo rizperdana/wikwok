@@ -92,13 +92,13 @@ export function ReaderSheet({ article, onClose, onExitAll, onNavigate }: ReaderS
   }, [state, article.lang, article.title]);
 
   // Close on Escape (only when topmost), focus the dialog.
-  const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
+  const onExitAllRef = useRef(onExitAll);
+  onExitAllRef.current = onExitAll;
   useEffect(() => {
     const id = Symbol('reader');
     pushModal(id);
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isTopModal(id)) onCloseRef.current();
+      if (e.key === 'Escape' && isTopModal(id)) onExitAllRef.current();
     };
     window.addEventListener('keydown', onKey);
     dialogRef.current?.focus();
