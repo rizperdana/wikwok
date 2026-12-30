@@ -54,6 +54,13 @@ export function trendingFallbackLangUrl(lang: string, now: Date = new Date()): s
   return trendingUrlFor('en', yesterday);
 }
 
+/** Wikimedia "on this day" feed for a given date (mm/dd). */
+export function onThisDayUrl(lang: string, date: Date = new Date()): string {
+  const m = String(date.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(date.getUTCDate()).padStart(2, '0');
+  return `https://api.wikimedia.org/feed/v1/wikipedia/${lang}/onthisday/all/${m}/${d}`;
+}
+
 export async function fetchText(url: string, timeoutMs = 12000): Promise<string> {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), timeoutMs);

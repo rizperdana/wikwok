@@ -2,15 +2,16 @@ import { useEffect, useState } from 'preact/hooks';
 import { fetchTrending } from '../lib/trending';
 import { formatViews, type TrendingTopic } from '../lib/normalize';
 import { Sheet } from './Sheet';
-import { TrendIcon } from './icons';
+import { CalendarIcon, TrendIcon } from './icons';
 
 interface TrendingPanelProps {
   lang: string;
   onOpen: (title: string) => void;
+  onOpenOnThisDay: () => void;
   onClose: () => void;
 }
 
-export function TrendingPanel({ lang, onOpen, onClose }: TrendingPanelProps) {
+export function TrendingPanel({ lang, onOpen, onOpenOnThisDay, onClose }: TrendingPanelProps) {
   const [topics, setTopics] = useState<TrendingTopic[] | null>(null);
 
   useEffect(() => {
@@ -26,6 +27,19 @@ export function TrendingPanel({ lang, onOpen, onClose }: TrendingPanelProps) {
 
   return (
     <Sheet title="Trending on Wikipedia" onClose={onClose}>
+      <div class="px-4 pt-4">
+        <button
+          type="button"
+          class="flex w-full items-center gap-3 rounded-2xl border border-cyan/25 bg-cyan/10 px-4 py-3 text-left"
+          onClick={onOpenOnThisDay}
+        >
+          <CalendarIcon size={20} class="text-cyan" />
+          <span class="flex-1">
+            <span class="block text-sm font-bold text-white">On This Day</span>
+            <span class="block text-xs text-white/50">What happened on today’s date in history</span>
+          </span>
+        </button>
+      </div>
       {topics === null && (
         <div class="mt-12 flex flex-col items-center gap-2 text-white/60" role="status">
           <span class="h-6 w-6 animate-spin rounded-full border-2 border-white/20 border-t-pink" />

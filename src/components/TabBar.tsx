@@ -1,7 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import { HomeIcon, SearchIcon, TrendIcon, BookmarkIcon, MoreIcon } from './icons';
 
-export type Tab = 'for-you' | 'search' | 'trending' | 'saved' | 'more';
+export type Tab = 'for-you' | 'search' | 'trending' | 'on-this-day' | 'saved' | 'more';
 
 interface TabBarProps {
   tab: Tab;
@@ -46,7 +46,11 @@ export function TabBar({ tab, onTab }: TabBarProps) {
         <TabButton active={tab === 'search'} label="Search" onClick={() => onTab('search')}>
           <SearchIcon size={22} />
         </TabButton>
-        <TabButton active={tab === 'trending'} label="Trending" onClick={() => onTab('trending')}>
+        <TabButton
+          active={tab === 'trending' || tab === 'on-this-day'}
+          label="Trending"
+          onClick={() => onTab('trending')}
+        >
           <TrendIcon size={22} />
         </TabButton>
         <TabButton active={tab === 'saved'} label="Saved" onClick={() => onTab('saved')}>

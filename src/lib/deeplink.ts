@@ -6,7 +6,7 @@ export interface DeepLink {
   tab?: Tab;
 }
 
-const TABS: readonly Tab[] = ['for-you', 'search', 'trending', 'saved', 'more'];
+const TABS: readonly Tab[] = ['for-you', 'search', 'trending', 'on-this-day', 'saved', 'more'];
 
 /** Wikwok link that opens a specific article's reader in the app. */
 export function buildArticleLink(article: { title: string; lang: string }): string {

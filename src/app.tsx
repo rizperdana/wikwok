@@ -15,6 +15,7 @@ import { TabBar, type Tab } from './components/TabBar';
 import { RegionSheet } from './components/RegionSheet';
 import { SearchPanel } from './components/SearchPanel';
 import { TrendingPanel } from './components/TrendingPanel';
+import { OnThisDayPanel } from './components/OnThisDayPanel';
 import { SavedPanel } from './components/SavedPanel';
 import { MorePanel } from './components/MorePanel';
 import { ReaderSheet } from './components/ReaderSheet';
@@ -231,7 +232,21 @@ export function App() {
             onClose={() => setTab('for-you')}
           />
         )}
-        {tab === 'trending' && <TrendingPanel lang={lang} onOpen={(title) => void openFromTrending(title)} onClose={() => setTab('for-you')} />}
+        {tab === 'trending' && (
+          <TrendingPanel
+            lang={lang}
+            onOpen={(title) => void openFromTrending(title)}
+            onOpenOnThisDay={() => setTab('on-this-day')}
+            onClose={() => setTab('for-you')}
+          />
+        )}
+        {tab === 'on-this-day' && (
+          <OnThisDayPanel
+            lang={lang}
+            onOpen={(title) => void openFromTrending(title)}
+            onClose={() => setTab('trending')}
+          />
+        )}
         {tab === 'saved' && (
           <SavedPanel
             saves={saves}
